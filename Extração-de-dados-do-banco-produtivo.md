@@ -454,27 +454,25 @@ INSERT INTO ', @target_db, '.leads_workflow_tempo (
     referencia,
     referencia_data,
     ativo,
-    idmomento_lead,
     idlead,
-    idusuario,
-    nome_usuario,
-    painel_usuario,
-    momentos_lead,
     data_cad,
-    data_sincronizacao
+    idtempo,
+    idsituacao,
+    situacao,
+    sigla,
+    tempo
 )
 SELECT
     lwt.idtempo as referencia,
     lwt.data_cad as referencia_data,
     ''S'' as ativo,
-    lwt.idtempo,
     lwt.idlead,
-    lwt.idsituacao as idusuario, -- Assumindo que lwt.idsituacao está sendo usado como idusuario
-    lw.nome as nome_usuario,
-    lw.sigla as painel_usuario,
-    lw.nome as momentos_lead,
     lwt.data_cad,
-    NULL as data_sincronizacao -- Data de sincronização não fornecida no SELECT original
+    lwt.idtempo,
+    lwt.idsituacao as idsituacao, 
+    lw.nome as situacao,
+    lw.sigla,
+    lwt.tempo
 FROM
     ', @source_db, '.leads_workflow_tempo lwt FORCE INDEX (idx_leads_workflow_tempo_data_cad)
 INNER JOIN ', @source_db, '.leads_workflow lw ON lwt.idsituacao = lw.idsituacao
@@ -487,14 +485,13 @@ ORDER BY
 ON DUPLICATE KEY UPDATE
     referencia_data = VALUES(referencia_data),
     ativo = VALUES(ativo),
-    idmomento_lead = VALUES(idmomento_lead),
     idlead = VALUES(idlead),
-    idusuario = VALUES(idusuario),
-    nome_usuario = VALUES(nome_usuario),
-    painel_usuario = VALUES(painel_usuario),
-    momentos_lead = VALUES(momentos_lead),
     data_cad = VALUES(data_cad),
-    data_sincronizacao = VALUES(data_sincronizacao);');
+    idtempo = VALUES(idtempo),
+    idsituacao = VALUES(idsituacao),
+    situacao = VALUES(situacao),
+    sigla = VALUES(sigla),
+    tempo = VALUES(tempo);');
 
 PREPARE stmt FROM @query;
 EXECUTE stmt;
